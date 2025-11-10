@@ -1,0 +1,106 @@
+<div class="wizard-container">
+  <div class="wizard-header">
+    <h1>🍄 New Mushroom Sighting</h1>
+    <p class="subtitle">Record your mushroom discovery</p>
+  </div>
+
+  <form [formGroup]="sightingForm" (ngSubmit)="onSubmit()">
+    <div class="form-content">
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label>Mushroom Photo (Optional)</label>
+        <div class="image-upload-area">
+          <div class="upload-zone" *ngIf="!uploadedImage">
+            <input
+              type="file"
+              id="imageInput"
+              accept="image/*"
+              (change)="onFileSelected($event)"
+              style="display: none"
+            />
+            <label for="imageInput" class="upload-label">
+              <span class="upload-icon">📷</span>
+              <span class="upload-text">Click to upload photo</span>
+              <span class="upload-hint">JPEG, PNG, or WebP</span>
+            </label>
+          </div>
+          <div class="image-preview" *ngIf="uploadedImage">
+            <img [src]="uploadedImage" alt="Mushroom preview" />
+            <button type="button" class="remove-image" (click)="removeImage()">✕</button>
+            <p class="file-name">{{ uploadedFileName }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mushroom Name -->
+      <div class="form-group">
+        <label for="mushroomName">Mushroom Name (Your Identification)</label>
+        <input
+          type="text"
+          id="mushroomName"
+          formControlName="mushroomName"
+          placeholder="e.g., Boletus edulis, Chanterelle, King Bolete"
+          class="form-control"
+        />
+        <small class="form-hint">Enter the name if you think you know what species this is</small>
+      </div>
+
+      <!-- Date and Time -->
+      <div class="form-group">
+        <label for="dateTime" class="required">Date & Time</label>
+        <input
+          type="datetime-local"
+          id="dateTime"
+          formControlName="dateTime"
+          class="form-control"
+        />
+        <div class="error-message" *ngIf="sightingForm.get('dateTime')?.touched && sightingForm.get('dateTime')?.invalid">
+          Date and time are required
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="form-group">
+        <label for="location" class="required">Location</label>
+        <input
+          type="text"
+          id="location"
+          formControlName="location"
+          placeholder="e.g., Pacific Northwest forest, Bavaria"
+          class="form-control"
+        />
+        <div class="error-message" *ngIf="sightingForm.get('location')?.touched && sightingForm.get('location')?.invalid">
+          Location is required
+        </div>
+      </div>
+
+      <!-- Count -->
+      <div class="form-group">
+        <label for="count" class="required">Number of Mushrooms</label>
+        <input
+          type="number"
+          id="count"
+          formControlName="count"
+          min="1"
+          class="form-control"
+        />
+        <div class="error-message" *ngIf="sightingForm.get('count')?.touched && sightingForm.get('count')?.invalid">
+          Please enter a valid number (minimum 1)
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success" [disabled]="isSubmitting">
+        <span *ngIf="!isSubmitting">🍄 Record Sighting</span>
+        <span *ngIf="isSubmitting">⏳ Saving...</span>
+      </button>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-banner" *ngIf="submitError">
+      {{ submitError }}
+    </div>
+  </form>
+</div>
