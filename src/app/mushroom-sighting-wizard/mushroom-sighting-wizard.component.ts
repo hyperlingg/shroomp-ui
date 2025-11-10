@@ -69,19 +69,16 @@ export class MushroomSightingWizardComponent implements OnInit {
       this.sightingService.createSighting(sightingData).subscribe({
         next: (response) => {
           console.log('Sighting saved successfully:', response);
-          alert(`Sighting recorded successfully!\nID: ${response.id}\nLocation: ${response.location}`);
           this.resetForm();
           this.isSubmitting = false;
         },
         error: (error) => {
           console.error('Error saving sighting:', error);
           this.submitError = error.error?.message || 'Failed to save sighting. Please try again.';
-          alert(`Error: ${this.submitError}`);
           this.isSubmitting = false;
         }
       });
     } else {
-      alert('Please fill in all required fields');
       this.sightingForm.markAllAsTouched();
     }
   }
