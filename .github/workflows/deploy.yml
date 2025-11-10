@@ -40,7 +40,8 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} \
+          docker build --build-arg API_URL="${{ env.BACKEND_URL }}" \
+                       -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} \
                        -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REGISTRY }}/${{ env.IMAGE_NAME }}:latest \
                        .
 
@@ -60,8 +61,7 @@ jobs:
             --memory 256Mi \
             --cpu 1 \
             --min-instances 0 \
-            --max-instances 10 \
-            --set-env-vars "API_URL=${{ env.BACKEND_URL }}"
+            --max-instances 10
 
       - name: Show deployment URL
         run: |

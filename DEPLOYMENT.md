@@ -97,17 +97,14 @@ The workflow file `.github/workflows/deploy.yml` will:
 
 ### 5. How the API URL Configuration Works
 
-The frontend uses a multi-step process to configure the backend API URL:
+The frontend uses a build-time configuration to set the backend API URL:
 
 1. **Development**: Uses `http://localhost:8080/items` (from `environment.ts`)
-2. **Production Build**: Uses placeholder `API_URL_PLACEHOLDER` (from `environment.prod.ts`)
-3. **Container Startup**: A script (`replace-api-url.sh`) runs automatically when the container starts
-4. **Runtime**: The script replaces the placeholder with the actual `API_URL` environment variable
+2. **Production Build**: The `BACKEND_API_URL` secret is passed as a build argument
+3. **Docker Build**: The placeholder in `environment.prod.ts` is replaced before compilation
+4. **Result**: The API URL is baked into the compiled JavaScript
 
-This approach allows you to:
-- Build the Docker image once
-- Deploy to different environments with different backend URLs
-- Change the backend URL without rebuilding the image
+**Note:** Changing the backend URL requires rebuilding and redeploying the image
 
 ### 6. Deploy
 
@@ -154,12 +151,15 @@ Edit `.github/workflows/deploy.yml` to change:
 
 ### Change Backend URL
 
-To update the backend URL without redeploying:
+To update the backend URL, you need to rebuild with a new `BACKEND_API_URL` secret and redeploy:
+
+1. Update the `BACKEND_API_URL` secret in GitHub
+2. Trigger a new deployment (push to main or manual trigger)
+
+Alternatively, for local testing:
 
 ```bash
-gcloud run services update shroomp-frontend \
-  --region us-central1 \
-  --set-env-vars "API_URL=https://new-backend-url.com/items"
+docker build --build-arg API_URL="https://new-backend-url.com/items" -t shroomp-ui:test .
 ```
 
 ### Add CORS Configuration
@@ -182,14 +182,14 @@ w.Header().Set("Access-Control-Allow-Origin", "https://shroomp-frontend-xxx-uc.a
    curl https://shroomp-backend-xxx-uc.a.run.app/items
    ```
 
-### API URL not replaced
+### API URL not set correctly
 
-1. Check container logs for replacement script output:
-   ```bash
-   gcloud run services logs read shroomp-frontend --region=us-central1 --limit=50
+1. Verify `BACKEND_API_URL` secret in GitHub includes the full URL with `/items`:
    ```
-2. Verify `API_URL` environment variable is set in Cloud Run console
-3. Look for errors in the container startup logs
+   https://shroomp-backend-xxx.run.app/items
+   ```
+2. Rebuild and redeploy after updating the secret
+3. Check the Network tab in browser DevTools to see what URL is being called
 
 ### Build fails
 
@@ -210,14 +210,14 @@ npm start
 ### Test Docker build with custom API URL:
 
 ```bash
-# Build image
-docker build -t shroomp-ui:test .
+# Build image with local backend
+docker build --build-arg API_URL="http://host.docker.internal:8080/items" -t shroomp-ui:test .
 
-# Run with local backend
-docker run -d -p 8080:80 -e API_URL="http://host.docker.internal:8080/items" shroomp-ui:test
+# Or build with production backend
+docker build --build-arg API_URL="https://shroomp-backend-xxx.run.app/items" -t shroomp-ui:test .
 
-# Run with production backend
-docker run -d -p 8080:80 -e API_URL="https://shroomp-backend-xxx.run.app/items" shroomp-ui:test
+# Run the container
+docker run -d -p 8080:80 shroomp-ui:test
 
 # Test
 open http://localhost:8080

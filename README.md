@@ -79,19 +79,26 @@ docker build -t mushroom-sighting-ui:latest .
 docker build -t mushroom-sighting-ui:1.0.0 .
 ```
 
-### Run the Container
+### Build with Custom API URL
 
-You must specify the API URL via environment variable:
+You must specify the API URL at build time:
 
 ```bash
-# Run with production backend
-docker run -d -p 80:80 -e API_URL="https://your-backend.run.app/items" --name mushroom-ui mushroom-sighting-ui:latest
+# Build with production backend
+docker build --build-arg API_URL="https://your-backend.run.app/items" -t mushroom-sighting-ui:latest .
 
-# Run with local backend
-docker run -d -p 80:80 -e API_URL="http://localhost:8080/items" --name mushroom-ui mushroom-sighting-ui:latest
+# Or build with local backend
+docker build --build-arg API_URL="http://localhost:8080/items" -t mushroom-sighting-ui:latest .
+```
+
+### Run the Container
+
+```bash
+# Run on port 80
+docker run -d -p 80:80 --name mushroom-ui mushroom-sighting-ui:latest
 
 # Run on a different port (e.g., 8080)
-docker run -d -p 8080:80 -e API_URL="https://your-backend.run.app/items" --name mushroom-ui mushroom-sighting-ui:latest
+docker run -d -p 8080:80 --name mushroom-ui mushroom-sighting-ui:latest
 ```
 
 ### Container Management
@@ -115,12 +122,9 @@ docker ps
 The application uses Angular environment files to configure the backend API URL:
 
 - **Development** (`environment.ts`): Uses `http://localhost:8080/items`
-- **Production** (`environment.prod.ts`): Uses placeholder that's replaced at container startup
+- **Production** (`environment.prod.ts`): Placeholder replaced at build time
 
-The API URL is configured at runtime via the `API_URL` environment variable when running the container. This allows you to:
-- Build once, deploy to multiple environments
-- Change backend URL without rebuilding
-- Test with different backends easily
+The API URL is configured at build time via the `API_URL` build argument in Docker. This ensures the correct backend URL is compiled into the application. To change the backend URL, rebuild the image with a new `API_URL` value.
 
 ### Deploy to Google Cloud Run
 
